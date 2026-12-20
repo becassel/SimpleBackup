@@ -123,13 +123,17 @@ match a filter pattern.
 
 ## Dry Runs
 
-Both `sbup-save` and `sbup-load` accept a `-n` (or `--dry-run`) flag, which
-lists the files that would be copied or deleted without changing anything. This
-is a good idea before a load, since loading overwrites your live files:
+Both `sbup-save` and `sbup-load` accept a dry-run flag, which lists the files
+that would be copied or deleted without changing anything. The flag can be
+written as either `-n` or `--dry-run`; the two are identical, and both work
+with both commands. A dry run is a good idea before a load, since loading
+overwrites your live files:
 
 ```
-sbup-load -n mykey
+sbup-save -n mykey
 sbup-save --dry-run mykey
+sbup-load -n mykey
+sbup-load --dry-run mykey
 ```
 
 ## Adding and Removing Filters
