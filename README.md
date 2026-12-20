@@ -124,10 +124,8 @@ match a filter pattern.
 ## Dry Runs
 
 Both `sbup-save` and `sbup-load` accept a dry-run flag, which lists the files
-that would be copied or deleted without changing anything. The flag can be
-written as either `-n` or `--dry-run`; the two are identical, and both work
-with both commands. A dry run is a good idea before a load, since loading
-overwrites your live files:
+that would be copied or deleted without changing anything. A dry run is a good
+idea before a load, since loading overwrites your live files:
 
 ```
 sbup-save -n mykey
