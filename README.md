@@ -23,13 +23,14 @@ A simple script for backing up and restoring data from named directories.
 
 The features provided in this script are all plain-old Bash. Several features
 use newer Bash functionalities (e.g. associative arrays and quoted variable
-expansion), so Bash 4.4 or newer is recommended. The script itself was created
-on the Windows Subsystem for Linux (WSL), although it is intended to be used in
-other environments as well (e.g. your favourite Linux distribution, your
-SteamDeck, Cygwin, your Macbook). I actually wrote this script in the first
-place so I could easily sync offline Diablo 2: Resurrected characters to and
-from my Git repository on my PC and my SteamDeck. I hope you find some cool
-other uses.
+expansion), so Bash 4.4 or newer is recommended (4.3 is the minimum; the script
+refuses to load on anything older). `rsync` must also be installed. The script
+itself was created on the Windows Subsystem for Linux (WSL), although it is
+intended to be used in other environments as well (e.g. your favourite Linux
+distribution, your SteamDeck, Cygwin, your Macbook). I actually wrote this
+script in the first place so I could easily sync offline Diablo 2: Resurrected
+characters to and from my Git repository on my PC and my SteamDeck. I hope you
+find some cool other uses.
 
 Start by adding simplebackup.sh to at least one of the scripts that runs during
 your shell startup (e.g. .profile, .bashrc, etc.):
@@ -45,9 +46,10 @@ need to restart your session after making this change:
 exec bash
 ```
 
-Next, run the config command to generate a configuration directory for the
-script. SimpleBackup will look for its configuration files in this directory
-(`${HOME}/.simplebackup`):
+SimpleBackup keeps its configuration files in `${HOME}/.simplebackup`. This
+directory is created automatically the first time you add a key, but you can
+also create it up front (this is safe to re-run, and never touches existing
+keys):
 
 ```
 sbup-config
@@ -61,6 +63,16 @@ file with a given key, source path, and destination path, use the add command:
 ```
 sbup-add mykey source destination
 ```
+
+Key names may contain letters, digits, `.`, `_` and `-`, and may not start with
+`.` or `-`. The source and destination are stored as absolute paths, so
+relative paths are resolved against the directory you run `sbup-add` from, and
+later commands work no matter which directory you run them in. The source and
+destination may not be the same directory, or nested inside one another.
+
+Configurations created by older versions of SimpleBackup may contain relative
+paths. Saving or loading these is refused; just re-run `sbup-add` for the key
+to store absolute paths (note that this resets its filters).
 
 Further interactions with the script will use this key to adjust the
 configuration, move files, etc. If the key already exists at creation time, you
@@ -78,6 +90,12 @@ showconfig command:
 
 ```
 sbup-showconfig mykey
+```
+
+To list all configured keys along with their source and destination, run:
+
+```
+sbup-list
 ```
 
 ## Saving Files
@@ -102,6 +120,19 @@ sbup-load mykey
 Loading is a destructive operation. Files that are not present in the
 destination directory will be removed from the source directory, unless they
 match a filter pattern.
+
+## Dry Runs
+
+Both `sbup-save` and `sbup-load` accept a dry-run flag, which lists the files
+that would be copied or deleted without changing anything. A dry run is a good
+idea before a load, since loading overwrites your live files:
+
+```
+sbup-save -n mykey
+sbup-save --dry-run mykey
+sbup-load -n mykey
+sbup-load --dry-run mykey
+```
 
 ## Adding and Removing Filters
 
