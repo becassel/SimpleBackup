@@ -24,15 +24,13 @@ A simple script for backing up and restoring data from named directories.
 The features provided in this script are all plain-old Bash. Several features
 use newer Bash functionalities (e.g. associative arrays and quoted variable
 expansion), so Bash 4.4 or newer is recommended (4.3 is the minimum; the script
-refuses to load on anything older). Note that the Bash that ships with macOS
-(3.2) is too old, so Mac users will need a newer Bash (e.g. from Homebrew).
-`rsync` must also be installed. The script itself was created
-on the Windows Subsystem for Linux (WSL), although it is intended to be used in
-other environments as well (e.g. your favourite Linux distribution, your
-SteamDeck, Cygwin, your Macbook). I actually wrote this script in the first
-place so I could easily sync offline Diablo 2: Resurrected characters to and
-from my Git repository on my PC and my SteamDeck. I hope you find some cool
-other uses.
+refuses to load on anything older). `rsync` must also be installed. The script
+itself was created on the Windows Subsystem for Linux (WSL), although it is
+intended to be used in other environments as well (e.g. your favourite Linux
+distribution, your SteamDeck, Cygwin, your Macbook). I actually wrote this
+script in the first place so I could easily sync offline Diablo 2: Resurrected
+characters to and from my Git repository on my PC and my SteamDeck. I hope you
+find some cool other uses.
 
 Start by adding simplebackup.sh to at least one of the scripts that runs during
 your shell startup (e.g. .profile, .bashrc, etc.):

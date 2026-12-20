@@ -19,7 +19,7 @@
 
 
 # Associative arrays, `declare -g` and `[[ -v array[key] ]]` all need Bash 4.3
-# or newer. Notably, the stock Bash on macOS (3.2) is too old.
+# or newer.
 if (( BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 3) )); then
 	echo "SimpleBackup requires Bash 4.3 or newer (found ${BASH_VERSION}). Not loading." >&2
 	# shellcheck disable=SC2317
