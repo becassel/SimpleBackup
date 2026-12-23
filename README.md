@@ -121,17 +121,26 @@ Loading is a destructive operation. Files that are not present in the
 destination directory will be removed from the source directory, unless they
 match a filter pattern.
 
+## Empty Directories
+
+If the directory being copied from has no files to copy (e.g. because a drive
+isn't mounted, or because everything in it matches a filter), saving or loading
+would only delete files from the other side. SimpleBackup asks for confirmation
+before doing this, and aborts if it can't get an answer (e.g. when run from a
+script with no input).
+
 ## Dry Runs
 
 Both `sbup-save` and `sbup-load` accept a dry-run flag, which lists the files
 that would be copied or deleted without changing anything. A dry run is a good
-idea before a load, since loading overwrites your live files:
+idea before a load, since loading overwrites your live files. The flag can go
+before or after the key:
 
 ```
 sbup-save -n mykey
-sbup-save --dry-run mykey
+sbup-save mykey --dry-run
 sbup-load -n mykey
-sbup-load --dry-run mykey
+sbup-load mykey --dry-run
 ```
 
 ## Adding and Removing Filters

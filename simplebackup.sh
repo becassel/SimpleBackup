@@ -145,29 +145,52 @@ _sbup_paths_overlap() {
 }
 
 
+# List the top level of a directory as rsync sees it, i.e. without anything
+# excluded by the filters. The directory itself is always the first line, so a
+# single line means there is nothing in there to sync.
+# Arguments:
+#   $1 - The absolute path of the directory to list.
+#   $2 .. $n - The rsync exclude arguments to apply.
+_sbup_list_dir() {
+	local dir="${1}"
+	shift
+	rsync -dlD --list-only "${@}" "${dir}/"
+}
+
+
 # Copy files between the source and destination of a key. Shared by sbup-save
 # and sbup-load.
 # Arguments:
 #   $1 - "save" (source to destination) or "load" (destination to source).
-#   $2 .. $n - Options (-n / --dry-run) followed by the key.
+#   $2 .. $n - The key and any options (-n / --dry-run), in any order.
 _sbup_sync() {
 	local direction="${1}"
 	shift
 
-	local dry_run=0
-	while [[ "${1}" == -* ]]; do
-		case "${1}" in
+	# Options are accepted before or after the key. Anything unexpected is an
+	# error rather than being ignored, since guessing wrong could delete files.
+	local dry_run=0 options_done=0 arg
+	local keys=()
+	for arg in "${@}"; do
+		if (( options_done )) || [[ "${arg}" != -* ]]; then
+			keys+=("${arg}")
+			continue
+		fi
+		case "${arg}" in
 			-n|--dry-run) dry_run=1 ;;
-			--) shift; break ;;
+			--) options_done=1 ;;
 			*)
-				_sbup_err "Unknown option \"${1}\". Aborting."
+				_sbup_err "Unknown option \"${arg}\". Aborting."
 				return 1
 				;;
 		esac
-		shift
 	done
+	if (( ${#keys[@]} > 1 )); then
+		_sbup_err "Expected a single key, but got ${#keys[@]}: ${keys[*]}. Aborting."
+		return 1
+	fi
 
-	local key="${1}"
+	local key="${keys[0]}"
 	sbup-loadconfig "${key}" || return 1
 
 	if ! command -v rsync >/dev/null 2>&1; then
@@ -220,6 +243,21 @@ _sbup_sync() {
 	# array of exclude arguments.
 	local filters=("${!SIMPLEBACKUP_FILTERS[@]}")
 	filters=("${filters[@]/#/--exclude=}")
+
+	# If there is nothing to copy, the sync would only delete. That is far more
+	# likely to be an unmounted drive or a wrong path than something the user
+	# wants, so ask first. Failing to list a directory (no output at all) is
+	# treated as the unsafe case.
+	local from_listing to_listing
+	from_listing="$(_sbup_list_dir "${from}" "${filters[@]}")"
+	to_listing="$(_sbup_list_dir "${to}" "${filters[@]}")"
+	if [[ "${from_listing}" != *$'\n'* ]] && [[ -z "${to_listing}" || "${to_listing}" == *$'\n'* ]]; then
+		_sbup_err "Warning: \"${from}\" has no files to copy (is a drive not mounted?). ${verb} will delete everything in \"${to}\" that doesn't match a filter."
+		if (( ! dry_run )) && ! _sbup_confirm "Continue anyway"; then
+			_sbup_err "${verb} files for key \"${key}\" cancelled. Aborting."
+			return 1
+		fi
+	fi
 
 	local rsync_options=(-a --delete)
 	if (( dry_run )); then
@@ -542,6 +580,7 @@ sbup-removefilters() {
 # Copy files from the configured source to the configured destination.
 # Arguments:
 #   -n, --dry-run - Optional. Show what would change without changing anything.
+#     May be given before or after the key.
 #   $1 - The key whose configuration will be used to save.
 sbup-save() {
 	_sbup_sync save "${@}"
@@ -551,6 +590,7 @@ sbup-save() {
 # Copy files from the configured destination back to the configured source.
 # Arguments:
 #   -n, --dry-run - Optional. Show what would change without changing anything.
+#     May be given before or after the key.
 #   $1 - The key whose configuration will be used to load.
 sbup-load() {
 	_sbup_sync load "${@}"
